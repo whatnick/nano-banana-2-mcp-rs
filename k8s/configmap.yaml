@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nano-banana-2-config
+  namespace: mcp-servers
+  labels:
+    app.kubernetes.io/name: nano-banana-2
+    app.kubernetes.io/component: mcp-server
+data:
+  NANO_BANANA_MODEL: "gemini-2.0-flash-exp"
+  NANO_BANANA_OUTPUT_DIR: "/app/generated_imgs"
+  RUST_LOG: "info"

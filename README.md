@@ -12,11 +12,41 @@ A Rust MCP server for Google Gemini image generation (Nano Banana 2). Equivalent
 
 Supports aspect ratio control, resolution (1K/2K/4K), thinking modes, and multi-image generation.
 
-## Build
+## Quick Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/whatnick/nano-banana-2-mcp-rs/main/install.sh | bash
+```
+
+Or specify a version:
+```bash
+VERSION=v0.0.1 curl -fsSL https://raw.githubusercontent.com/whatnick/nano-banana-2-mcp-rs/main/install.sh | bash
+```
+
+## Build from Source
 
 ```bash
 cargo build --release
 ```
+
+## Docker
+
+Run as a container (for AI Gateway / Kong integration):
+
+```bash
+docker run -e GEMINI_API_KEY=your-key ghcr.io/whatnick/nano-banana-2-mcp-rs:latest
+```
+
+## Kubernetes
+
+Deploy with Kustomize:
+
+```bash
+# Edit k8s/secret.yaml with your GEMINI_API_KEY
+kubectl apply -k k8s/
+```
+
+Includes Kong Ingress integration for AI Gateway setups. See `k8s/` directory.
 
 ## Configuration
 

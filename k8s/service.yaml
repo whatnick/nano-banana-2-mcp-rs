@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nano-banana-2-mcp
+  namespace: mcp-servers
+  labels:
+    app.kubernetes.io/name: nano-banana-2
+    app.kubernetes.io/component: mcp-server
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nano-banana-2
+    app.kubernetes.io/component: mcp-server
+  ports:
+    - name: mcp-sse
+      port: 3000
+      targetPort: mcp-sse
+      protocol: TCP

@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nano-banana-2-mcp
+  namespace: mcp-servers
+  labels:
+    app.kubernetes.io/name: nano-banana-2
+    app.kubernetes.io/component: mcp-server
+  annotations:
+    # Kong-specific annotations for AI Gateway integration
+    konghq.com/strip-path: "false"
+    konghq.com/protocols: "https"
+    konghq.com/plugins: "nano-banana-2-rate-limit"
+    # Enable WebSocket/SSE support for MCP transport
+    konghq.com/upstream-policy: "nano-banana-2-upstream"
+spec:
+  ingressClassName: kong
+  rules:
+    - host: mcp.example.com
+      http:
+        paths:
+          - path: /nano-banana-2
+            pathType: Prefix
+            backend:
+              service:
+                name: nano-banana-2-mcp
+                port:
+                  name: mcp-sse
+  tls:
+    - hosts:
+        - mcp.example.com
+      secretName: mcp-tls-secret
+---
+# Kong rate-limiting plugin to protect the MCP endpoint
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: nano-banana-2-rate-limit
+  namespace: mcp-servers
+config:
+  minute: 60
+  hour: 500
+  policy: local
+plugin: rate-limiting

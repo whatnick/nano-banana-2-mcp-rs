@@ -1,0 +1,11 @@
+target/
+.git/
+.github/
+generated_imgs/
+k8s/
+*.md
+LICENSE
+.gitignore
+.dockerignore
+install.sh
+teams-mcp-audit.log

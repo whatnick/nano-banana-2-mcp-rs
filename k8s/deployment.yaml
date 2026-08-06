@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nano-banana-2-mcp
+  namespace: mcp-servers
+  labels:
+    app.kubernetes.io/name: nano-banana-2
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/version: "0.0.1"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nano-banana-2
+      app.kubernetes.io/component: mcp-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nano-banana-2
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/version: "0.0.1"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: mcp-server
+          image: ghcr.io/whatnick/nano-banana-2-mcp-rs:0.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mcp-sse
+              containerPort: 3000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: nano-banana-2-config
+            - secretRef:
+                name: nano-banana-2-secrets
+          env:
+            - name: NANO_BANANA_TRANSPORT
+              value: "sse"
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          livenessProbe:
+            tcpSocket:
+              port: mcp-sse
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: mcp-sse
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          volumeMounts:
+            - name: generated-imgs
+              mountPath: /app/generated_imgs
+      volumes:
+        - name: generated-imgs
+          emptyDir:
+            sizeLimit: 1Gi
