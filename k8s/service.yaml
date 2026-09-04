@@ -12,7 +12,7 @@ spec:
     app.kubernetes.io/name: nano-banana-2
     app.kubernetes.io/component: mcp-server
   ports:
-    - name: mcp-sse
+    - name: mcp-http
       port: 3000
-      targetPort: mcp-sse
+      targetPort: mcp-http
       protocol: TCP

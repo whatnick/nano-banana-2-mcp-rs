@@ -5,16 +5,16 @@ namespace: mcp-servers
 
 resources:
   - namespace.yaml
-  - secret.yaml
   - configmap.yaml
   - deployment.yaml
   - service.yaml
   # Uncomment if using Kong Ingress Controller:
   # - ingress-kong.yaml
 
-commonLabels:
-  app.kubernetes.io/managed-by: kustomize
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
 
 images:
   - name: ghcr.io/whatnick/nano-banana-2-mcp-rs
-    newTag: "0.0.1"
+    newTag: "0.2.0"

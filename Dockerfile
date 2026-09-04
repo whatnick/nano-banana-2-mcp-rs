@@ -2,7 +2,7 @@
 # Produces a minimal container suitable for Kong AI Gateway and similar setups
 
 # --- Build Stage ---
-FROM rust:1.80-bookworm AS builder
+FROM rust:1.90-bookworm AS builder
 
 WORKDIR /app
 
@@ -36,9 +36,10 @@ USER mcp
 ENV NANO_BANANA_OUTPUT_DIR=/app/generated_imgs
 ENV RUST_LOG=info
 
-# MCP servers communicate over stdio by default.
-# For HTTP/SSE transport in gateway mode, set NANO_BANANA_TRANSPORT=sse
-# and expose port 3000.
+ENV NANO_BANANA_TRANSPORT=streamable-http
+ENV NANO_BANANA_BIND_ADDRESS=0.0.0.0:3000
+ENV NANO_BANANA_ALLOWED_HOSTS=localhost,127.0.0.1,::1
+
 EXPOSE 3000
 
 ENTRYPOINT ["nano-banana-2-mcp-rs"]

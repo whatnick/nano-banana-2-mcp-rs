@@ -6,9 +6,9 @@ metadata:
   labels:
     app.kubernetes.io/name: nano-banana-2
     app.kubernetes.io/component: mcp-server
-    app.kubernetes.io/version: "0.0.1"
+    app.kubernetes.io/version: "0.2.0"
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: nano-banana-2
@@ -18,7 +18,7 @@ spec:
       labels:
         app.kubernetes.io/name: nano-banana-2
         app.kubernetes.io/component: mcp-server
-        app.kubernetes.io/version: "0.0.1"
+        app.kubernetes.io/version: "0.2.0"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -26,20 +26,24 @@ spec:
         fsGroup: 1000
       containers:
         - name: mcp-server
-          image: ghcr.io/whatnick/nano-banana-2-mcp-rs:0.0.1
+          image: ghcr.io/whatnick/nano-banana-2-mcp-rs:0.2.0
           imagePullPolicy: IfNotPresent
           ports:
-            - name: mcp-sse
+            - name: mcp-http
               containerPort: 3000
               protocol: TCP
           envFrom:
             - configMapRef:
                 name: nano-banana-2-config
-            - secretRef:
-                name: nano-banana-2-secrets
           env:
             - name: NANO_BANANA_TRANSPORT
-              value: "sse"
+              value: "streamable-http"
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nano-banana-2-secrets
+                  key: GEMINI_API_KEY
+                  optional: true
           resources:
             requests:
               memory: "64Mi"
@@ -48,13 +52,15 @@ spec:
               memory: "256Mi"
               cpu: "500m"
           livenessProbe:
-            tcpSocket:
-              port: mcp-sse
+            httpGet:
+              path: /healthz
+              port: mcp-http
             initialDelaySeconds: 5
             periodSeconds: 30
           readinessProbe:
-            tcpSocket:
-              port: mcp-sse
+            httpGet:
+              path: /readyz
+              port: mcp-http
             initialDelaySeconds: 3
             periodSeconds: 10
           volumeMounts:

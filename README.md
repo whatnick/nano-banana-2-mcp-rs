@@ -11,6 +11,8 @@ A Rust MCP server for Google Gemini image generation (Nano Banana 2). Equivalent
 - **get_last_image_info** — Info about the last output image
 
 Supports aspect ratio control, resolution (1K/2K/4K), thinking modes, and multi-image generation.
+The server supports both stdio clients and MCP Streamable HTTP with per-client
+sessions.
 
 ## Quick Install
 
@@ -37,16 +39,31 @@ Run as a container (for AI Gateway / Kong integration):
 docker run -e GEMINI_API_KEY=your-key ghcr.io/whatnick/nano-banana-2-mcp-rs:latest
 ```
 
+The container listens on port 3000 and exposes:
+
+- `POST /mcp` - MCP Streamable HTTP transport
+- `GET /healthz` and `GET /readyz` - Kubernetes probes
+- `GET /.well-known/mcp` - machine-readable service metadata
+
 ## Kubernetes
 
 Deploy with Kustomize:
 
 ```bash
-# Edit k8s/secret.yaml with your GEMINI_API_KEY
+kubectl create namespace mcp-servers
+kubectl create secret generic nano-banana-2-secrets \
+  --namespace mcp-servers \
+  --from-literal=GEMINI_API_KEY="$GEMINI_API_KEY"
 kubectl apply -k k8s/
 ```
 
-Includes Kong Ingress integration for AI Gateway setups. See `k8s/` directory.
+The server starts and remains discoverable when the secret is absent, while
+image tool calls return an explicit configuration error. `k8s/secret.example.yaml`
+is documentation only and is not applied by Kustomize. The deployment uses one
+replica because edit history is scoped to an in-memory MCP session.
+
+Includes optional Kong Ingress integration for AI Gateway setups. See `k8s/`
+directory.
 
 ## Configuration
 
@@ -55,6 +72,26 @@ Set the `GEMINI_API_KEY` environment variable. Get one from [Google AI Studio](h
 Optional environment variables:
 - `NANO_BANANA_MODEL` — Model ID (default: `gemini-3.1-flash-image-preview`)
 - `NANO_BANANA_OUTPUT_DIR` — Where to save images (default: `./generated_imgs`)
+- `NANO_BANANA_TRANSPORT` — `stdio` (default outside the container) or
+  `streamable-http`
+- `NANO_BANANA_BIND_ADDRESS` — HTTP bind address (default: `0.0.0.0:3000`)
+- `NANO_BANANA_ALLOWED_HOSTS` — comma-separated `Host` values accepted by the
+  MCP endpoint (defaults to loopback hosts to prevent DNS rebinding)
+
+### Streamable HTTP
+
+Run the binary directly as an HTTP MCP service:
+
+```bash
+NANO_BANANA_TRANSPORT=streamable-http \
+NANO_BANANA_BIND_ADDRESS=0.0.0.0:3000 \
+cargo run --release
+```
+
+Clients initialize at `http://localhost:3000/mcp`. Standard MCP
+`initialize`, `tools/list`, and `tools/call` requests provide runtime
+self-description; `/.well-known/mcp` supplements those protocol methods for
+service discovery.
 
 ## Usage with Kiro / Claude Desktop
 

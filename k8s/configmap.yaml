@@ -7,6 +7,7 @@ metadata:
     app.kubernetes.io/name: nano-banana-2
     app.kubernetes.io/component: mcp-server
 data:
-  NANO_BANANA_MODEL: "gemini-2.0-flash-exp"
+  NANO_BANANA_MODEL: "gemini-3.1-flash-image-preview"
   NANO_BANANA_OUTPUT_DIR: "/app/generated_imgs"
+  NANO_BANANA_ALLOWED_HOSTS: "nano-banana-2-mcp,nano-banana-2-mcp.mcp-servers.svc"
   RUST_LOG: "info"

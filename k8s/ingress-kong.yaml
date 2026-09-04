@@ -25,7 +25,7 @@ spec:
               service:
                 name: nano-banana-2-mcp
                 port:
-                  name: mcp-sse
+                  name: mcp-http
   tls:
     - hosts:
         - mcp.example.com
