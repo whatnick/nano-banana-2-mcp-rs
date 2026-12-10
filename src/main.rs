@@ -1,9 +1,10 @@
+use rand::distr::{Alphanumeric, SampleString};
 use rmcp::{
     ServerHandler, ServiceExt,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::{
         CallToolResult, ContentBlock, Implementation, ProtocolVersion, ServerCapabilities,
-        ServerInfo,
+        ServerConfig,
     },
     schemars, tool, tool_handler, tool_router,
     transport::{
@@ -278,12 +279,7 @@ impl NanoBanana2Mcp {
             ".png"
         };
         let ts = chrono::Utc::now().format("%Y%m%dT%H%M%S");
-        let id: String = (0..6)
-            .map(|_| {
-                rand::Rng::sample(&mut rand::thread_rng(), rand::distributions::Alphanumeric)
-                    as char
-            })
-            .collect();
+        let id = Alphanumeric.sample_string(&mut rand::rng(), 6);
         let name = format!("{prefix}-{ts}-{id}{suffix}{ext}");
         let file_path = self.output_dir.join(&name);
 
@@ -563,8 +559,8 @@ impl NanoBanana2Mcp {
 
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for NanoBanana2Mcp {
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(
                 Implementation::new("nano-banana-2-mcp-rs", env!("CARGO_PKG_VERSION"))
                     .with_title("Nano Banana 2 Image Generator")

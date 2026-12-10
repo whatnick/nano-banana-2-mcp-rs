@@ -31,6 +31,28 @@ VERSION=v0.0.1 curl -fsSL https://raw.githubusercontent.com/whatnick/nano-banana
 cargo build --release
 ```
 
+## Development and releases
+
+CI checks formatting, Clippy, tests on Linux/macOS/Windows, and container
+health/discovery without an API key. Run the Rust checks locally with:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-targets --all-features
+```
+
+Dependabot checks Cargo dependencies, GitHub Actions, and Docker base images
+weekly. Rust minor/patch updates are grouped; major upgrades remain separate
+for review. Dependency updates are tested by the same pull-request CI.
+
+To publish, update `package.version` in `Cargo.toml`, regenerate and commit
+`Cargo.lock`, then push a matching `v<version>` tag. Release CI must pass before
+building Linux (x86_64/ARM64), macOS (Intel/Apple Silicon), and Windows binaries.
+The workflow publishes archives and `SHA256SUMS` to GitHub Releases, then an
+AMD64/ARM64 image to GHCR. Prerelease tags do not update the container's `latest`
+tag. Publishing uses `GITHUB_TOKEN`; no Gemini key is needed.
+
 ## Docker
 
 Run as a container (for AI Gateway / Kong integration):

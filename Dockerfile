@@ -2,19 +2,19 @@
 # Produces a minimal container suitable for Kong AI Gateway and similar setups
 
 # --- Build Stage ---
-FROM rust:1.90-bookworm AS builder
+FROM rust:1.100-bookworm AS builder
 
 WORKDIR /app
 
 # Cache dependencies by building a dummy project first
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo 'fn main() {}' > src/main.rs && \
-    cargo build --release && \
+    cargo build --locked --release && \
     rm -rf src
 
 # Build the actual project
 COPY src ./src
-RUN touch src/main.rs && cargo build --release
+RUN touch src/main.rs && cargo build --locked --release
 
 # --- Runtime Stage ---
 FROM debian:bookworm-slim AS runtime

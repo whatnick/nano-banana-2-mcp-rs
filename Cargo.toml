@@ -7,18 +7,18 @@ license = "MIT"
 repository = "https://github.com/whatnick/nano-banana-2-mcp-rs"
 
 [dependencies]
-rmcp = { version = "3.2", features = ["server", "macros", "transport-io", "transport-streamable-http-server"] }
+rmcp = { version = "3.12", features = ["server", "macros", "transport-io", "transport-streamable-http-server"] }
 tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 schemars = "1"
 dotenvy = "0.15"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-base64 = "0.22"
+base64 = "0.23"
 chrono = "0.4"
-rand = "0.8"
+rand = "0.10"
 axum = "0.8"
 anyhow = "1"
 tokio-util = "0.7"

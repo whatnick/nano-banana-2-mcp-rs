@@ -1,4 +1,6 @@
 target/
+.env
+.env.*
 .git/
 .github/
 generated_imgs/
